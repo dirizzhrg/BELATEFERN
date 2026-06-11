@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สุขสันข์วันเกิดย้อนหลังนะ เฟิร์น 🎂!</title>
+    
+    <!-- เปลี่ยนเป็นฟอนต์ Itim (ไอติม) นุ่มฟู อ้วนกลม น่ารักมากๆ -->
+    <link href="https://fonts.googleapis.com/css2?family=Itim&display=swap" rel="stylesheet">
+    
+    <!-- สคริปต์สำหรับทำพลุกระดาษ (Confetti) -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Itim', cursive;
+            background-color: #ffe6e6;
+            background-image: radial-gradient(#ffccd5 20%, transparent 20%), radial-gradient(#ffccd5 20%, transparent 20%);
+            background-position: 0 0, 25px 25px;
+            background-size: 50px 50px;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+            overflow-x: hidden; /* ป้องกันไม่ให้จอด้านข้างเลื่อนตอนพลุกระดาษพุ่ง */
+        }
+
+        .card {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 400px;
+            width: 100%;
+            border: 3px dashed #ff99ac;
+            position: relative;
+            z-index: 10; /* ให้อยู่เหนือพลุกระดาษเล็กน้อย */
+        }
+
+        .music-toggle {
+            background-color: #ffb3c1;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 15px;
+            font-family: 'Itim', cursive;
+            font-size: 0.9em;
+            color: #590d22;
+            cursor: pointer;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(255, 153, 172, 0.4);
+            transition: 0.2s;
+        }
+
+        .music-toggle:hover {
+            background-color: #ff99ac;
+            transform: scale(1.05);
+        }
+
+        h1 {
+            color: #ff4d6d;
+            margin-bottom: 5px;
+            margin-top: 0;
+        }
+
+        .date {
+            color: #c9184a;
+            font-weight: 600;
+            margin-top: 0;
+            font-size: 1.1em;
+        }
+
+        .photo-container {
+            margin: 15px auto;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: 5px solid #ffb3c1;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(255, 153, 172, 0.5);
+            background-color: #ffe6e6; /* เผื่อรูปโหลดยังไม่ขึ้น */
+        }
+
+        .photo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .message {
+            font-size: 1.2em;
+            color: #590d22;
+            margin-bottom: 25px;
+        }
+
+        .game-section {
+            background-color: #fff0f3;
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid #ffb3c1;
+        }
+
+        .game-section h2 {
+            color: #ff4d6d;
+            margin-top: 0;
+        }
+
+        .box-btn {
+            background-color: #ff4d6d;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.5em;
+            font-family: 'Itim', cursive;
+            font-weight: 700;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+            box-shadow: 0 5px 15px rgba(255, 77, 109, 0.4);
+        }
+
+        .box-btn:hover {
+            background-color: #c9184a;
+            transform: scale(1.05);
+        }
+
+        .box-btn:active {
+            transform: scale(0.95);
+        }
+
+        .box-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        #result {
+            display: none;
+            margin-top: 20px;
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #2b9348;
+            background-color: #eaf4f4;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px dashed #2b9348;
+            animation: popIn 0.5s ease-out forwards;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- เปลี่ยนชื่อไฟล์เพลงตรงนี้ -->
+    <audio id="bgm" loop>
+        <source src="fern.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="card">
+        <button id="musicToggleBtn" class="music-toggle" onclick="toggleMusic()">🎵 กดเพื่อเปิดเพลง</button>
+
+        <h1>🎂 สุขสันต์วันเกิดย้อนหลังนะ! 🎉</h1>
+        <p class="date">ประจำวันที่ 19 กุมภาพันธ์</p>
+        
+        <!-- เปลี่ยนชื่อไฟล์รูปภาพตรงบรรทัดด้านล่างนี้ -->
+        <div class="photo-container">
+            <img src="fern.jpg" alt="Birthday Person">
+        </div>
+
+        <p class="message">ขอให้มีความสุขมากๆ ขอให้มีรอยยิ้มทุกวัน ดีใจที่ได้เจอนะคั้บบบ 💖</p>
+        
+        <div class="game-section">
+            <h2>🎁 กล่องสุ่มของขวัญ 🎁</h2>
+            <p>หนูลองกดที่กล่องสุ่ม<br>ของขวัญของพี่ เล็กๆน้อยๆ</p>
+            <button id="boxBtn" class="box-btn" onclick="openBox()">📦 เปิดกล่องเลย!</button>
+            
+            <div id="result"></div>
+        </div>
+    </div>
+
+    <script>
+        const bgm = document.getElementById('bgm');
+        const musicToggleBtn = document.getElementById('musicToggleBtn');
+        let isMusicPlaying = false;
+
+        function toggleMusic() {
+            if (isMusicPlaying) {
+                bgm.pause();
+                musicToggleBtn.innerHTML = "🎵 กดเพื่อเปิดเพลง";
+                isMusicPlaying = false;
+            } else {
+                bgm.play().catch(error => console.log("รอการคลิก"));
+                musicToggleBtn.innerHTML = "🔊 กำลังเล่นเพลง (กดเพื่อปิด)";
+                isMusicPlaying = true;
+            }
+        }
+
+        // ฟังก์ชันจุดพลุกระดาษ
+        function fireConfetti() {
+            var duration = 3000; // ระยะเวลาพลุ 3 วินาที
+            var end = Date.now() + duration;
+
+            (function frame() {
+                // ยิงพลุจากฝั่งซ้าย
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#ff4d6d', '#ffb3c1', '#2b9348', '#ff0054', '#ffffff']
+                });
+                // ยิงพลุจากฝั่งขวา
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#ff4d6d', '#ffb3c1', '#2b9348', '#ff0054', '#ffffff']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        function openBox() {
+            // เปิดเพลงถ้ายังไม่เปิด
+            if (!isMusicPlaying) {
+                bgm.play().catch(error => console.log("รอการคลิก"));
+                musicToggleBtn.innerHTML = "🔊 กำลังเล่นเพลง (กดเพื่อปิด)";
+                isMusicPlaying = true;
+            }
+
+            // สุ่มเงิน
+            const min = 500;
+            const max = 1000;
+            let rawPrize = Math.floor(Math.random() * (max - min + 1)) + min;
+            let finalPrize = Math.round(rawPrize / 10) * 10;
+
+            const resultDiv = document.getElementById('result');
+            const btn = document.getElementById('boxBtn');
+
+            // แสดงผล
+            resultDiv.innerHTML = `🎉 แฮร่ๆๆๆๆ! 🎉<br>หนูได้รับเงินรางวัล<br><span style="font-size: 1.5em; color: #ff0054;">${finalPrize} บาท!</span> 💸<br><br><span style="font-size: 0.7em; color: #666;">(ขอให้มีความสุขทุกๆวันนะคั้บบบ 😘)</span>`;
+            resultDiv.style.display = 'block';
+
+            btn.innerHTML = "เปิดแล้วจ้า 🥳";
+            btn.disabled = true;
+
+            // เรียกใช้ฟังก์ชันพลุกระดาษ!
+            fireConfetti();
+        }
+    </script>
+
+</body>
+</html>
